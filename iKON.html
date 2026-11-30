@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3B71CA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>iKON Repair Service — Bookings</title>
+  <style>
+    :root {
+      --ikon-blue: #3B71CA;
+      --ikon-blue-dark: #2C58A0;
+      --ikon-blue-soft: #EEF4FC;
+      --ikon-black: #111317;
+      --bg: #F3F5F8;
+      --surface: #FFFFFF;
+      --border: #E2E7EF;
+      --text-main: #111317;
+      --text-muted: #5F6B7C;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+      padding-bottom: 110px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+      color: var(--ikon-black);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ikon-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--ikon-blue);
+      color: #FFFFFF;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--ikon-blue);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 15px;
+      color: var(--text-main);
+      background: #FAFBFD;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--ikon-blue);
+      background: #FFFFFF;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Segmented Contact Route Pills */
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .route-pill {
+      border: 1.5px solid var(--border);
+      background: #FAFBFD;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 4px;
+      border-radius: 9px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .route-pill.selected {
+      border-color: var(--ikon-blue);
+      background: var(--ikon-blue-soft);
+      color: var(--ikon-blue);
+    }
+
+    /* Price Prefix */
+    .price-wrap {
+      position: relative;
+    }
+
+    .price-wrap span {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .price-wrap input {
+      padding-left: 28px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 25;
+    }
+
+    .bottom-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--ikon-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      background: var(--ikon-blue-dark);
+    }
+
+    .btn-secondary {
+      background: var(--ikon-black);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Saved Jobs List */
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ikon-blue);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .job-device {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ikon-black);
+    }
+
+    .job-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ikon-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .job-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .job-desc {
+      background: var(--bg);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .job-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ikon-blue);
+      cursor: pointer;
+    }
+
+    .btn-mini.del {
+      flex: 0 0 auto;
+      color: #C93B3B;
+      padding: 9px 12px;
+    }
+
+    /* Modal Preview */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 19, 23, 0.82);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-box img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <!-- Crisp Inline Vector Version of iKON Repair Service Logo -->
+      <svg width="42" height="42" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="95" fill="#FFFFFF"/>
+        <path d="M 15 92 A 86 86 0 0 1 92 15" fill="none" stroke="#111317" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 108 15 A 86 86 0 0 1 185 92" fill="none" stroke="#111317" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 185 108 A 86 86 0 0 1 108 185" fill="none" stroke="#111317" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 92 185 A 86 86 0 0 1 15 108" fill="none" stroke="#111317" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 24 92 A 76 76 0 0 1 176 92" fill="none" stroke="#3B71CA" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 176 108 A 76 76 0 0 1 24 108" fill="none" stroke="#3B71CA" stroke-width="7" stroke-linecap="round"/>
+        <!-- 4 App Tiles -->
+        <rect x="62" y="38" width="37" height="37" rx="5" fill="#3B71CA"/>
+        <rect x="68" y="43" width="16" height="24" rx="2" fill="none" stroke="#FFF" stroke-width="2.2"/>
+        <rect x="81" y="50" width="11" height="19" rx="2" fill="#3B71CA" stroke="#FFF" stroke-width="2.2"/>
+        <rect x="105" y="42" width="31" height="33" rx="5" fill="#3B71CA"/>
+        <rect x="113" y="49" width="15" height="19" rx="3" fill="#FFF"/>
+        <rect x="116" y="45" width="9" height="4" fill="#FFF"/>
+        <rect x="116" y="68" width="9" height="4" fill="#FFF"/>
+        <rect x="66" y="81" width="33" height="33" rx="5" fill="#3B71CA"/>
+        <rect x="75" y="89" width="14" height="20" rx="7" fill="#FFF"/>
+        <rect x="105" y="81" width="37" height="37" rx="5" fill="#3B71CA"/>
+        <rect x="111" y="92" width="25" height="14" rx="7" fill="#FFF"/>
+        <!-- Wordmark -->
+        <text x="100" y="146" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="33" fill="#111317" letter-spacing="1">iKON</text>
+        <text x="100" y="161" text-anchor="middle" font-family="sans-serif" font-weight="600" font-size="11.5" fill="#111317" letter-spacing="0.8">Repair Service</text>
+      </svg>
+      <div>
+        <div class="brand-title">iKON Repair</div>
+        <div class="brand-sub">Booking Docket</div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabNew" onclick="switchTab('new')">New</button>
+      <button class="tab-btn" id="tabList" onclick="switchTab('list')">Saved (<span id="jobCount">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- NEW BOOKING VIEW -->
+  <div class="container" id="viewNew">
+    <div class="card">
+      <span class="section-label">Customer &amp; Hardware</span>
+      <div class="field">
+        <label for="custName">Customer Name</label>
+        <input type="text" id="custName" placeholder="e.g. Lyndsey McCondichie" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="device">Device</label>
+        <input type="text" id="device" placeholder="e.g. PS5, iPhone 15 Pro Max" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="address">Customer Address</label>
+        <textarea id="address" rows="2" placeholder="House number, street, postcode"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-label">Collection &amp; Quote</span>
+      <div class="row-2 field">
+        <div>
+          <label for="colDate">Date for Collection</label>
+          <input type="date" id="colDate" />
+        </div>
+        <div>
+          <label for="colTime">Time</label>
+          <input type="time" id="colTime" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="price">Price</label>
+        <div class="price-wrap">
+          <span>£</span>
+          <input type="number" id="price" inputmode="decimal" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Contact Route</label>
+        <div class="route-grid" id="routeGroup">
+          <div class="route-pill selected" data-val="Facebook" onclick="selectRoute(this)">Facebook</div>
+          <div class="route-pill" data-val="WhatsApp" onclick="selectRoute(this)">WhatsApp</div>
+          <div class="route-pill" data-val="Walk-in" onclick="selectRoute(this)">Walk-in</div>
+          <div class="route-pill" data-val="Phone" onclick="selectRoute(this)">Phone</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-label">Work Required</span>
+      <div class="field">
+        <label for="desc">Repair Description</label>
+        <textarea id="desc" placeholder="e.g. HDMI port replacement + full internal service"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED BOOKINGS VIEW -->
+  <div class="container hidden" id="viewList">
+    <div id="jobsContainer"></div>
+  </div>
+
+  <!-- STICKY BOTTOM ACTION BAR -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <button class="btn-secondary" onclick="clearForm()">Clear</button>
+      <button class="btn-primary" onclick="saveAndShare()">
+        Save &amp; Share Card
+      </button>
+    </div>
+  </div>
+
+  <!-- CARD PREVIEW / SHARE MODAL -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal-box">
+      <img id="cardPreviewImg" alt="iKON Appointment Card" />
+      <div class="modal-btns">
+        <button class="btn-secondary" style="flex:1" onclick="closeModal()">Done</button>
+        <button class="btn-primary" style="flex:2" onclick="triggerNativeShare()">Send to WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="ticketCanvas" width="800" height="1060" class="hidden"></canvas>
+
+  <script>
+    let selectedRoute = 'Facebook';
+    let bookings = JSON.parse(localStorage.getItem('ikon_bookings_v1') || '[]');
+    let latestBlob = null;
+    let latestJob = null;
+
+    function init() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('colDate').value = today;
+      document.getElementById('colTime').value = '18:00';
+      renderJobs();
+    }
+
+    function selectRoute(el) {
+      document.querySelectorAll('.route-pill').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedRoute = el.dataset.val;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabNew').classList.toggle('active', tab === 'new');
+      document.getElementById('tabList').classList.toggle('active', tab === 'list');
+      document.getElementById('viewNew').classList.toggle('hidden', tab !== 'new');
+      document.getElementById('viewList').classList.toggle('hidden', tab !== 'list');
+      document.getElementById('bottomBar').classList.toggle('hidden', tab !== 'new');
+    }
+
+    function clearForm() {
+      document.getElementById('custName').value = '';
+      document.getElementById('device').value = '';
+      document.getElementById('address').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('desc').value = '';
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return 'TBC';
+      const [y, m, d] = isoDate.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function formatDisplayTime(timeStr) {
+      if (!timeStr) return 'TBC';
+      const [h, m] = timeStr.split(':');
+      const hr = parseInt(h, 10);
+      const ampm = hr >= 12 ? 'PM' : 'AM';
+      const hr12 = hr % 12 || 12;
+      return `${hr12}:${m} ${ampm}`;
+    }
+
+    async function saveAndShare() {
+      const name = document.getElementById('custName').value.trim();
+      const device = document.getElementById('device').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const colDate = document.getElementById('colDate').value;
+      const colTime = document.getElementById('colTime').value;
+      const priceVal = parseFloat(document.getElementById('price').value || '0').toFixed(2);
+      const desc = document.getElementById('desc').value.trim();
+
+      if (!name || !device) {
+        alert('Please enter at least Customer Name and Device.');
+        return;
+      }
+
+      const docketNum = 'IK-' + String(bookings.length + 101).padStart(3, '0');
+      const job = {
+        id: Date.now(),
+        docket: docketNum,
+        name,
+        device,
+        address: address || 'Not provided',
+        colDate,
+        colTime,
+        price: priceVal,
+        route: selectedRoute,
+        desc: desc || 'Standard diagnostic & repair'
+      };
+
+      bookings.unshift(job);
+      localStorage.setItem('ikon_bookings_v1', JSON.stringify(bookings));
+      renderJobs();
+      await openCardForJob(job);
+    }
+
+    async function openCardForJob(job) {
+      latestJob = job;
+      const dataUrl = drawAppointmentCard(job);
+      document.getElementById('cardPreviewImg').src = dataUrl;
+      const res = await fetch(dataUrl);
+      latestBlob = await res.blob();
+      document.getElementById('previewModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('previewModal').classList.remove('open');
+    }
+
+    async function triggerNativeShare() {
+      if (!latestBlob || !latestJob) return;
+      const file = new File([latestBlob], `${latestJob.docket}_${latestJob.device.replace(/\s+/g,'_')}.png`, { type: 'image/png' });
+      const shareText = `iKON Booking (${latestJob.docket}) — ${latestJob.name} | ${latestJob.device} | Col: ${formatDisplayDate(latestJob.colDate)} @ ${formatDisplayTime(latestJob.colTime)} | £${latestJob.price}`;
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `iKON Repair — ${latestJob.docket}`,
+            text: shareText
+          });
+        } catch (err) {
+          // User dismissed share sheet
+        }
+      } else {
+        // Desktop fallback: download PNG
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(latestBlob);
+        a.download = file.name;
+        a.click();
+      }
+    }
+
+    function renderJobs() {
+      document.getElementById('jobCount').textContent = bookings.length;
+      const container = document.getElementById('jobsContainer');
+      if (!bookings.length) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:#5F6B7C;padding:32px 16px;">No bookings saved yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = bookings.map(job => `
+        <div class="job-card">
+          <div class="job-top">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#3B71CA;">${job.docket} • ${job.route}</div>
+              <div class="job-device">${escapeHtml(job.device)}</div>
+            </div>
+            <div class="job-price">£${job.price}</div>
+          </div>
+          <div class="job-meta">
+            <strong>${escapeHtml(job.name)}</strong><br/>
+            📍 ${escapeHtml(job.address)}<br/>
+            🗓️ Collect: <strong>${formatDisplayDate(job.colDate)}</strong> at <strong>${formatDisplayTime(job.colTime)}</strong>
+          </div>
+          <div class="job-desc">${escapeHtml(job.desc)}</div>
+          <div class="job-actions">
+            <button class="btn-mini" onclick='openCardForJob(${JSON.stringify(job).replace(/'/g, "&apos;")})'>View &amp; Share Card</button>
+            <button class="btn-mini del" onclick="deleteJob(${job.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteJob(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      localStorage.setItem('ikon_bookings_v1', JSON.stringify(bookings));
+      renderJobs();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    /* HIGH-DPI CANVAS APPOINTMENT CARD RENDERER */
+    function drawAppointmentCard(job) {
+      const canvas = document.getElementById('ticketCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 800, H = 1060;
+
+      // Background
+      ctx.fillStyle = '#F3F5F8';
+      ctx.fillRect(0, 0, W, H);
+
+      // Main Ticket Card Body
+      roundRect(ctx, 32, 32, W - 64, H - 64, 28, '#FFFFFF', '#DCE3EE', 2);
+
+      // Top Royal Blue Accent Header Strip
+      ctx.save();
+      roundRectPath(ctx, 32, 32, W - 64, 18, 28);
+      ctx.clip();
+      ctx.fillStyle = '#3B71CA';
+      ctx.fillRect(32, 32, W - 64, 18);
+      ctx.restore();
+
+      // Draw Embedded iKON Circular Vector Emblem at Top Left
+      drawIkonEmblem(ctx, 136, 138, 66);
+
+      // Header Brand Text
+      ctx.fillStyle = '#111317';
+      ctx.font = '800 34px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('iKON REPAIR SERVICE', 224, 132);
+
+      ctx.fillStyle = '#3B71CA';
+      ctx.font = '700 19px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('OFFICIAL REPAIR APPOINTMENT CARD', 224, 162);
+
+      // Docket Pill Top Right
+      roundRect(ctx, W - 210, 96, 142, 44, 22, '#EEF4FC', '#3B71CA', 2);
+      ctx.fillStyle = '#3B71CA';
+      ctx.font = '800 20px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(job.docket, W - 139, 125);
+      ctx.textAlign = 'left';
+
+      // Divider
+      ctx.strokeStyle = '#E6ECF5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(68, 226);
+      ctx.lineTo(W - 68, 226);
+      ctx.stroke();
+
+      // Hero Device & Customer Block
+      ctx.fillStyle = '#3B71CA';
+      ctx.font = '800 17px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('DEVICE BOOKED IN', 68, 272);
+
+      ctx.fillStyle = '#111317';
+      ctx.font = '800 44px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(job.device, 68, 324);
+
+      ctx.fillStyle = '#5F6B7C';
+      ctx.font = '700 25px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(`Customer: ${job.name}`, 68, 366);
+
+      // Customer Address Box
+      roundRect(ctx, 68, 398, W - 136, 114, 16, '#F8FAFD', '#E2E8F2', 2);
+      ctx.fillStyle = '#3B71CA';
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('CUSTOMER ADDRESS', 92, 430);
+
+      ctx.fillStyle = '#111317';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      wrapText(ctx, job.address, 92, 464, W - 184, 28, 2);
+
+      // 2x2 Grid: Date, Time, Price, Contact Route
+      const boxW = (W - 152) / 2;
+      const boxH = 118;
+      const gridY1 = 534;
+      const gridY2 = 668;
+
+      drawMetricBox(ctx, 68, gridY1, boxW, boxH, 'DATE FOR COLLECTION', formatDisplayDate(job.colDate), '#111317');
+      drawMetricBox(ctx, 68 + boxW + 16, gridY1, boxW, boxH, 'COLLECTION TIME', formatDisplayTime(job.colTime), '#111317');
+      drawMetricBox(ctx, 68, gridY2, boxW, boxH, 'QUOTED PRICE', `£${job.price}`, '#3B71CA');
+      drawMetricBox(ctx, 68 + boxW + 16, gridY2, boxW, boxH, 'CONTACT ROUTE', job.route.toUpperCase(), '#111317');
+
+      // Repair Description Box
+      roundRect(ctx, 68, 808, W - 136, 146, 16, '#EEF4FC', '#C8DAF6', 2);
+      ctx.fillStyle = '#3B71CA';
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('REPAIR DESCRIPTION / FAULT NOTES', 92, 840);
+
+      ctx.fillStyle = '#111317';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      wrapText(ctx, job.desc, 92, 874, W - 184, 30, 3);
+
+      // Footer
+      ctx.fillStyle = '#7A869A';
+      ctx.font = '600 16px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('iKON Repair Service • Rochdale • Generated via iKON Docket App', W / 2, H - 56);
+      ctx.textAlign = 'left';
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function drawMetricBox(ctx, x, y, w, h, label, value, valColor) {
+      roundRect(ctx, x, y, w, h, 16, '#F8FAFD', '#E2E8F2', 2);
+      ctx.fillStyle = '#5F6B7C';
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(label, x + 22, y + 36);
+
+      ctx.fillStyle = valColor;
+      ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(value, x + 22, y + 84);
+    }
+
+    function drawIkonEmblem(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const s = r / 100;
+      ctx.scale(s, s);
+
+      // White circle base
+      ctx.beginPath();
+      ctx.arc(0, 0, 96, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+
+      // Outer Black Split Ring
+      ctx.strokeStyle = '#111317';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      [[-2.95, -1.72], [-1.42, -0.18], [0.18, 1.42], [1.72, 2.95]].forEach(([a1, a2]) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, 88, a1, a2);
+        ctx.stroke();
+      });
+
+      // Inner Royal Blue Split Ring
+      ctx.strokeStyle = '#3B71CA';
+      ctx.lineWidth = 7;
+      [[-2.98, -0.16], [0.16, 2.98]].forEach(([a1, a2]) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, 77, a1, a2);
+        ctx.stroke();
+      });
+
+      // 4 Blue Tiles
+      roundRect(ctx, -38, -60, 36, 36, 5, '#3B71CA');
+      roundRect(ctx, 4, -56, 31, 32, 5, '#3B71CA');
+      roundRect(ctx, -34, -18, 32, 32, 5, '#3B71CA');
+      roundRect(ctx, 4, -18, 36, 36, 5, '#3B71CA');
+
+      // Mini white device icons inside tiles
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(-31, -54, 15, 22);
+      ctx.fillStyle = '#3B71CA';
+      ctx.fillRect(-19, -47, 11, 18);
+      ctx.strokeRect(-19, -47, 11, 18);
+
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(ctx, 12, -49, 15, 18, 3, '#FFFFFF');
+      roundRect(ctx, -24, -10, 13, 18, 6, '#FFFFFF');
+      roundRect(ctx, 10, -7, 24, 14, 7, '#FFFFFF');
+
+      // iKON Wordmark
+      ctx.fillStyle = '#111317';
+      ctx.textAlign = 'center';
+      ctx.font = '800 32px -apple-system, sans-serif';
+      ctx.fillText('iKON', 0, 46);
+      ctx.font = '600 11px -apple-system, sans-serif';
+      ctx.fillText('Repair Service', 0, 61);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth = 1) {
+      roundRectPath(ctx, x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = text.split(' ');
+      let line = '';
+      let lineCount = 0;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          lineCount++;
+          if (lineCount >= maxLines) {
+            ctx.fillText(line.trim() + '...', x, y);
+            return;
+          }
+          ctx.fillText(line.trim(), x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+    }
+
+    init();
+  </script>
+</body>
+</html>
